@@ -295,6 +295,72 @@ textarea {
   color: #bfdbfe;
 }
 
+.pair-switch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.pair-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pair-select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.pair-select.active-target {
+  border-color: var(--primary);
+  background: rgba(79, 140, 255, 0.14);
+}
+
+.pair-select option {
+  background: #131a2e;
+  color: var(--text);
+}
+
+.btn-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: rgba(34, 211, 238, 0.12);
+  color: #a5f3fc;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-swap:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.22);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.btn-swap:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Center Mic Stage */
 .mic-stage {
   display: flex;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeftRight,
   ArrowRight,
   Check,
   Copy,
@@ -31,6 +32,8 @@ interface HistoryItem {
 
 const API_KEY_STORAGE = 'gemini_live_translate_api_key';
 const TARGET_LANG_STORAGE = 'gemini_live_translate_target_lang';
+const PAIR_LANG_A_STORAGE = 'gemini_live_translate_pair_a';
+const PAIR_LANG_B_STORAGE = 'gemini_live_translate_pair_b';
 
 function WaveVisualizer({
   level,
@@ -69,6 +72,12 @@ export default function App() {
 
   const [targetLang, setTargetLang] = useState<string>(
     () => localStorage.getItem(TARGET_LANG_STORAGE) || 'en'
+  );
+  const [pairLangA, setPairLangA] = useState<string>(
+    () => localStorage.getItem(PAIR_LANG_A_STORAGE) || 'vi'
+  );
+  const [pairLangB, setPairLangB] = useState<string>(
+    () => localStorage.getItem(PAIR_LANG_B_STORAGE) || 'en'
   );
   const [sourceMode, setSourceMode] = useState<AudioSourceMode>('mic');
   const [suppressTabAudio, setSuppressTabAudio] = useState<boolean>(true);
@@ -157,6 +166,18 @@ export default function App() {
     [targetLang]
   );
 
+  const pairLangAObj = useMemo(
+    () => LANGUAGES.find((l) => l.code === pairLangA) || LANGUAGES[0],
+    [pairLangA]
+  );
+
+  const pairLangBObj = useMemo(
+    () => LANGUAGES.find((l) => l.code === pairLangB) || LANGUAGES[1],
+    [pairLangB]
+  );
+
+  const nextPairLangObj = targetLang === pairLangA ? pairLangBObj : pairLangAObj;
+
   const handleSelectTargetLang = async (code: string) => {
     setTargetLang(code);
     localStorage.setItem(TARGET_LANG_STORAGE, code);
@@ -176,6 +197,21 @@ export default function App() {
         suppressTabAudio,
       });
     }
+  };
+
+  const handleChangePairA = (code: string) => {
+    setPairLangA(code);
+    localStorage.setItem(PAIR_LANG_A_STORAGE, code);
+  };
+
+  const handleChangePairB = (code: string) => {
+    setPairLangB(code);
+    localStorage.setItem(PAIR_LANG_B_STORAGE, code);
+  };
+
+  const handleQuickTogglePair = async () => {
+    const nextCode = targetLang === pairLangA ? pairLangB : pairLangA;
+    await handleSelectTargetLang(nextCode);
   };
 
   const handleSwitchSourceMode = (mode: AudioSourceMode) => {
@@ -351,6 +387,50 @@ export default function App() {
             );
           })}
         </div>
+
+        <div className="pair-switch-bar">
+          <div className="pair-controls">
+            <span className="quick-label">Cặp chuyển nhanh:</span>
+            <select
+              aria-label="Ngôn ngữ thứ nhất"
+              className={`pair-select ${targetLang === pairLangA ? 'active-target' : ''}`}
+              value={pairLangA}
+              onChange={(e) => handleChangePairA(e.target.value)}
+            >
+              {LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.flag} {lang.nameVi}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              className="btn-swap"
+              disabled={connState === 'connecting' || pairLangA === pairLangB}
+              onClick={() => void handleQuickTogglePair()}
+              title="Chuyển nhanh giữa 2 ngôn ngữ đã chọn"
+            >
+              <ArrowLeftRight size={15} />
+              <span>
+                Đổi sang {nextPairLangObj.flag} {nextPairLangObj.nameVi}
+              </span>
+            </button>
+
+            <select
+              aria-label="Ngôn ngữ thứ hai"
+              className={`pair-select ${targetLang === pairLangB ? 'active-target' : ''}`}
+              value={pairLangB}
+              onChange={(e) => handleChangePairB(e.target.value)}
+            >
+              {LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.flag} {lang.nameVi}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </section>
 
       {/* Center Mic / Tab Audio Stage */}
@@ -442,6 +522,18 @@ export default function App() {
         </p>
 
         <div className="mic-options">
+          <button
+            type="button"
+            className="btn-swap"
+            disabled={connState === 'connecting' || pairLangA === pairLangB}
+            onClick={() => void handleQuickTogglePair()}
+          >
+            <ArrowLeftRight size={14} />
+            <span>
+              Chuyển nhanh: {pairLangAObj.flag} ⇄ {pairLangBObj.flag} (sang{' '}
+              {nextPairLangObj.nameVi})
+            </span>
+          </button>
           {sourceMode === 'tab' && (
             <label className="toggle-label">
               <input
